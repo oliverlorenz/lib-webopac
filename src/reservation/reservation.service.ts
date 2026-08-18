@@ -1,4 +1,4 @@
-import { hasErrorMessage, isSessionExpired } from '../http/index.js';
+import { fetchAllPages, hasErrorMessage, isSessionExpired } from '../http/index.js';
 import type { Session } from '../session/index.js';
 import { ReservationMapper } from './reservation.mapper.js';
 import type { Reservation } from './reservation.types.js';
@@ -13,7 +13,9 @@ export class ReservationService {
   public async getReservations(session: Session): Promise<Reservation[] | undefined> {
     const response = await session.http.get<string>(RESERVATIONS_PATH);
     if (isSessionExpired(response.data)) return undefined;
-    return ReservationMapper.fromHtml(response.data);
+
+    const pages = await fetchAllPages(session.http, response.data);
+    return pages.flatMap((html) => ReservationMapper.fromHtml(html));
   }
 
   public async getReservationsOrFail(session: Session): Promise<Reservation[]> {

@@ -1,4 +1,4 @@
-import { hasErrorMessage, isSessionExpired } from '../http/index.js';
+import { fetchAllPages, hasErrorMessage, isSessionExpired } from '../http/index.js';
 import type { Session } from '../session/index.js';
 import { LoanMapper } from './loan.mapper.js';
 import type { Loan } from './loan.types.js';
@@ -13,7 +13,9 @@ export class LoanService {
   public async getLoans(session: Session): Promise<Loan[] | undefined> {
     const response = await session.http.get<string>(LOANS_PATH);
     if (isSessionExpired(response.data)) return undefined;
-    return LoanMapper.fromHtml(response.data);
+
+    const pages = await fetchAllPages(session.http, response.data);
+    return pages.flatMap((html) => LoanMapper.fromHtml(html));
   }
 
   public async getLoansOrFail(session: Session): Promise<Loan[]> {
