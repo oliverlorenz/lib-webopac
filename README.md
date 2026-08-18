@@ -49,14 +49,15 @@ authenticated requests.
 
 `getLoans`/`getLoansOrFail` return the account's current loans (`Loan[]`) — title, author, barcode, due date,
 branch, and whether the loan is currently renewable. `getLoans` returns `undefined` if the session is no
-longer valid; `getLoansOrFail` throws instead.
+longer valid; `getLoansOrFail` throws instead. Loans spanning multiple account pages are followed and merged
+automatically.
 
 `renewLoan`/`renewLoanOrFail` renew a loan returned by `getLoans`. `renewLoan` resolves to `false` when the
 loan isn't renewable or the library rejects the renewal; `renewLoanOrFail` throws instead.
 
 `getReservations`/`getReservationsOrFail` return the account's current holds (`Reservation[]`) — title,
-author, status (e.g. "Vorgemerkt", "Bereitgestellt"), and branch. Same `undefined`-vs-throw behavior as the
-loan methods above.
+author, status (e.g. "Vorgemerkt", "Bereitgestellt"), and branch. Same `undefined`-vs-throw behavior and
+multi-page merging as the loan methods above.
 
 `cancelReservation`/`cancelReservationOrFail` cancel a reservation returned by `getReservations`.
 `cancelReservation` resolves to `false` when the reservation has no cancel link or the library rejects the
