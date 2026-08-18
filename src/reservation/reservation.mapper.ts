@@ -18,11 +18,15 @@ export class ReservationMapper {
       const firstCellLines = splitCellLines(cells.eq(0).html() ?? '');
       const secondCellLines = splitCellLines(cells.eq(1).html() ?? '');
 
+      const links = $row.find('a');
+      const cancelHref = links.length === 1 ? links.attr('href') : undefined;
+
       reservations.push({
         title,
         author: firstCellLines[1] ?? '',
         status: secondCellLines[0] ?? '',
         branch: secondCellLines[1] ?? '',
+        cancelHref,
       });
     });
 

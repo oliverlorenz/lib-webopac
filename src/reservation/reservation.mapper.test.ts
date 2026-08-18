@@ -47,8 +47,25 @@ describe('ReservationMapper', () => {
           author: '',
           status: '',
           branch: '',
+          cancelHref: undefined,
         },
       ]);
+    });
+
+    it('leaves cancelHref undefined when a row has more than one link', () => {
+      const html = `
+        <table class="data">
+          <tr>
+            <td><strong>Buch</strong><br>Autor</td>
+            <td>Vorgemerkt<br>Zweigstelle</td>
+            <td><a href="a.do">A</a><a href="b.do">B</a></td>
+          </tr>
+        </table>
+      `;
+
+      const [reservation] = ReservationMapper.fromHtml(html);
+
+      expect(reservation.cancelHref).toBeUndefined();
     });
   });
 });

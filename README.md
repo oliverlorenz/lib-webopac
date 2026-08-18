@@ -36,6 +36,11 @@ if (renewableLoan) {
 
 const reservationService = ReservationService.createInstance();
 const reservations = await reservationService.getReservationsOrFail(session);
+
+const cancellableReservation = reservations.find((reservation) => reservation.cancelHref !== undefined);
+if (cancellableReservation) {
+  await reservationService.cancelReservationOrFail(session, cancellableReservation);
+}
 ```
 
 `login` returns `Session | undefined` (`undefined` on invalid credentials); `loginOrFail` throws instead. The
@@ -51,4 +56,8 @@ loan isn't renewable or the library rejects the renewal; `renewLoanOrFail` throw
 
 `getReservations`/`getReservationsOrFail` return the account's current holds (`Reservation[]`) — title,
 author, status (e.g. "Vorgemerkt", "Bereitgestellt"), and branch. Same `undefined`-vs-throw behavior as the
-loan methods above. Cancelling a reservation is planned for a future release.
+loan methods above.
+
+`cancelReservation`/`cancelReservationOrFail` cancel a reservation returned by `getReservations`.
+`cancelReservation` resolves to `false` when the reservation has no cancel link or the library rejects the
+cancellation; `cancelReservationOrFail` throws instead.
