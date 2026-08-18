@@ -17,7 +17,7 @@ npm install @oliverlorenz/lib-webopac
 This package is ESM-only. Use `import`, not `require`.
 
 ```typescript
-import { SessionService } from '@oliverlorenz/lib-webopac';
+import { LoanService, SessionService } from '@oliverlorenz/lib-webopac';
 
 const sessionService = SessionService.createInstance('https://opac2.stadtbibliothek-chemnitz.de/webOPACClient/');
 
@@ -25,8 +25,15 @@ const session = await sessionService.loginOrFail({
   cardNumber: '123456789',
   pin: '1234',
 });
+
+const loanService = LoanService.createInstance();
+const loans = await loanService.getLoansOrFail(session);
 ```
 
 `login` returns `Session | undefined` (`undefined` on invalid credentials); `loginOrFail` throws instead. The
-resulting `Session` carries the authenticated HTTP client and is passed to other domain services (loans,
-reservations — coming in future releases) to perform authenticated requests.
+resulting `Session` carries the authenticated HTTP client and is passed to other domain services to perform
+authenticated requests.
+
+`getLoans`/`getLoansOrFail` return the account's current loans (`Loan[]`) — title, author, barcode, due date,
+branch, and whether the loan is currently renewable. `getLoans` returns `undefined` if the session is no
+longer valid; `getLoansOrFail` throws instead. Reservation support is planned for a future release.
