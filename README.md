@@ -17,7 +17,7 @@ npm install @oliverlorenz/lib-webopac
 This package is ESM-only. Use `import`, not `require`.
 
 ```typescript
-import { LoanService, SessionService } from '@oliverlorenz/lib-webopac';
+import { LoanService, ReservationService, SessionService } from '@oliverlorenz/lib-webopac';
 
 const sessionService = SessionService.createInstance('https://opac2.stadtbibliothek-chemnitz.de/webOPACClient/');
 
@@ -33,6 +33,9 @@ const renewableLoan = loans.find((loan) => loan.renewable);
 if (renewableLoan) {
   await loanService.renewLoanOrFail(session, renewableLoan);
 }
+
+const reservationService = ReservationService.createInstance();
+const reservations = await reservationService.getReservationsOrFail(session);
 ```
 
 `login` returns `Session | undefined` (`undefined` on invalid credentials); `loginOrFail` throws instead. The
@@ -44,5 +47,8 @@ branch, and whether the loan is currently renewable. `getLoans` returns `undefin
 longer valid; `getLoansOrFail` throws instead.
 
 `renewLoan`/`renewLoanOrFail` renew a loan returned by `getLoans`. `renewLoan` resolves to `false` when the
-loan isn't renewable or the library rejects the renewal; `renewLoanOrFail` throws instead. Reservation
-support is planned for a future release.
+loan isn't renewable or the library rejects the renewal; `renewLoanOrFail` throws instead.
+
+`getReservations`/`getReservationsOrFail` return the account's current holds (`Reservation[]`) — title,
+author, status (e.g. "Vorgemerkt", "Bereitgestellt"), and branch. Same `undefined`-vs-throw behavior as the
+loan methods above. Cancelling a reservation is planned for a future release.
