@@ -1,4 +1,4 @@
-import { isSessionExpired } from '../http/index.js';
+import { hasErrorMessage, isSessionExpired } from '../http/index.js';
 import type { Session } from '../session/index.js';
 import { ReservationMapper } from './reservation.mapper.js';
 import type { Reservation } from './reservation.types.js';
@@ -22,5 +22,21 @@ export class ReservationService {
       throw new Error('Failed to get reservations: session is no longer valid');
     }
     return reservations;
+  }
+
+  public async cancelReservation(session: Session, reservation: Reservation): Promise<boolean> {
+    if (reservation.cancelHref === undefined) return false;
+
+    const response = await session.http.get<string>(reservation.cancelHref);
+    return !hasErrorMessage(response.data);
+  }
+
+  public async cancelReservationOrFail(session: Session, reservation: Reservation): Promise<void> {
+    const cancelled = await this.cancelReservation(session, reservation);
+    if (!cancelled) {
+      throw new Error(
+        `Failed to cancel reservation "${reservation.title}": cancellation was rejected or not possible`,
+      );
+    }
   }
 }

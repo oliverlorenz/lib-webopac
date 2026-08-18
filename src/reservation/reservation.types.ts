@@ -3,4 +3,5 @@ export type Reservation = {
   author: string;
   status: string;
   branch: string;
+  cancelHref: string | undefined;
 };
