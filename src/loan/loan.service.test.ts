@@ -3,7 +3,13 @@ import { mock } from 'vitest-mock-extended';
 import type { AxiosInstance, AxiosResponse } from 'axios';
 import type { Session } from '../session/index.js';
 import { LoanService } from './loan.service.js';
-import { loanListHtml, mockLoans, sessionExpiredHtml } from './loan.mocks.js';
+import {
+  loanListHtml,
+  mockLoans,
+  renewalRejectedHtml,
+  renewalSuccessHtml,
+  sessionExpiredHtml,
+} from './loan.mocks.js';
 
 function htmlResponse(data: string): AxiosResponse<string> {
   return { data } as AxiosResponse<string>;
@@ -52,6 +58,55 @@ describe('LoanService', () => {
 
       await expect(loanService.getLoansOrFail(sessionWith(http))).rejects.toThrow(
         'session is no longer valid',
+      );
+    });
+  });
+
+  describe('renewLoan', () => {
+    it('returns true when the renewal request succeeds', async () => {
+      const http = mock<AxiosInstance>();
+      http.get.mockResolvedValue(htmlResponse(renewalSuccessHtml));
+
+      const renewed = await loanService.renewLoan(sessionWith(http), mockLoans[0]);
+
+      expect(renewed).toBe(true);
+      expect(http.get).toHaveBeenCalledWith(mockLoans[0].renewalHref);
+    });
+
+    it('returns false when the server rejects the renewal', async () => {
+      const http = mock<AxiosInstance>();
+      http.get.mockResolvedValue(htmlResponse(renewalRejectedHtml));
+
+      const renewed = await loanService.renewLoan(sessionWith(http), mockLoans[0]);
+
+      expect(renewed).toBe(false);
+    });
+
+    it('returns false without a request when the loan has no renewal link', async () => {
+      const http = mock<AxiosInstance>();
+
+      const renewed = await loanService.renewLoan(sessionWith(http), mockLoans[1]);
+
+      expect(renewed).toBe(false);
+      expect(http.get).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('renewLoanOrFail', () => {
+    it('resolves when the renewal succeeds', async () => {
+      const http = mock<AxiosInstance>();
+      http.get.mockResolvedValue(htmlResponse(renewalSuccessHtml));
+
+      await expect(
+        loanService.renewLoanOrFail(sessionWith(http), mockLoans[0]),
+      ).resolves.toBeUndefined();
+    });
+
+    it('throws a descriptive error when the renewal fails', async () => {
+      const http = mock<AxiosInstance>();
+
+      await expect(loanService.renewLoanOrFail(sessionWith(http), mockLoans[1])).rejects.toThrow(
+        `Failed to renew loan "${mockLoans[1].title}"`,
       );
     });
   });

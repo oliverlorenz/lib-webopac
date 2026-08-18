@@ -5,9 +5,13 @@ import { createWebOpacHttpClient } from '../http/index.js';
 import { SessionService } from './session.service.js';
 import { mockCredentials } from './session.mocks.js';
 
-vi.mock('../http/index.js', () => ({
-  createWebOpacHttpClient: vi.fn(),
-}));
+vi.mock('../http/index.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../http/index.js')>();
+  return {
+    ...actual,
+    createWebOpacHttpClient: vi.fn(),
+  };
+});
 
 const mockedCreateWebOpacHttpClient = vi.mocked(createWebOpacHttpClient);
 

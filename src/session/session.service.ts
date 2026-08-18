@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { createWebOpacHttpClient } from '../http/index.js';
+import { createWebOpacHttpClient, hasErrorMessage } from '../http/index.js';
 import type { Credentials, Session } from './session.types.js';
 
 const LOGIN_PAGE_PATH = 'loginpage.do?methodToCall=showLogin';
@@ -29,7 +29,7 @@ export class SessionService {
       }),
     );
 
-    if (this.hasLoginError(loginResponse.data)) return undefined;
+    if (hasErrorMessage(loginResponse.data)) return undefined;
 
     return { http, csId };
   }
@@ -46,10 +46,5 @@ export class SessionService {
     const $ = cheerio.load(html);
     const value = $('input[name="CSId"]').attr('value');
     return value !== undefined && value !== '' ? value : undefined;
-  }
-
-  private hasLoginError(html: string): boolean {
-    const $ = cheerio.load(html);
-    return $('.error').length > 0;
   }
 }

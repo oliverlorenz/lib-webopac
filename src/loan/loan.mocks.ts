@@ -38,3 +38,7 @@ export const mockLoans: Loan[] = [
 ];
 
 export const sessionExpiredHtml = `<div class="error">Diese Sitzung ist nicht mehr gültig!</div>`;
+
+export const renewalSuccessHtml = `<div>Verlängerung erfolgreich</div>`;
+
+export const renewalRejectedHtml = `<div class="error">Verlängerung nicht möglich</div>`;

@@ -1,3 +1,4 @@
+import { hasErrorMessage } from '../http/index.js';
 import type { Session } from '../session/index.js';
 import { LoanMapper } from './loan.mapper.js';
 import type { Loan } from './loan.types.js';
@@ -22,5 +23,19 @@ export class LoanService {
       throw new Error('Failed to get loans: session is no longer valid');
     }
     return loans;
+  }
+
+  public async renewLoan(session: Session, loan: Loan): Promise<boolean> {
+    if (loan.renewalHref === undefined) return false;
+
+    const response = await session.http.get<string>(loan.renewalHref);
+    return !hasErrorMessage(response.data);
+  }
+
+  public async renewLoanOrFail(session: Session, loan: Loan): Promise<void> {
+    const renewed = await this.renewLoan(session, loan);
+    if (!renewed) {
+      throw new Error(`Failed to renew loan "${loan.title}": renewal was rejected or not possible`);
+    }
   }
 }

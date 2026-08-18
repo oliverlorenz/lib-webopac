@@ -28,6 +28,11 @@ const session = await sessionService.loginOrFail({
 
 const loanService = LoanService.createInstance();
 const loans = await loanService.getLoansOrFail(session);
+
+const renewableLoan = loans.find((loan) => loan.renewable);
+if (renewableLoan) {
+  await loanService.renewLoanOrFail(session, renewableLoan);
+}
 ```
 
 `login` returns `Session | undefined` (`undefined` on invalid credentials); `loginOrFail` throws instead. The
@@ -36,4 +41,8 @@ authenticated requests.
 
 `getLoans`/`getLoansOrFail` return the account's current loans (`Loan[]`) — title, author, barcode, due date,
 branch, and whether the loan is currently renewable. `getLoans` returns `undefined` if the session is no
-longer valid; `getLoansOrFail` throws instead. Reservation support is planned for a future release.
+longer valid; `getLoansOrFail` throws instead.
+
+`renewLoan`/`renewLoanOrFail` renew a loan returned by `getLoans`. `renewLoan` resolves to `false` when the
+loan isn't renewable or the library rejects the renewal; `renewLoanOrFail` throws instead. Reservation
+support is planned for a future release.
