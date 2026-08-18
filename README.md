@@ -1,8 +1,8 @@
 # lib-webopac
 
 A TypeScript client for SISIS-SunRise WebOPAC library systems (e.g. Stadtbibliothek Chemnitz) — log in to a
-library account and read loans and reservations. There is no official public API for these systems; this
-library works by driving the same HTTP endpoints the web interface uses.
+library account, read/manage loans and reservations, and search the catalog. There is no official public API
+for these systems; this library works by driving the same HTTP endpoints the web interface uses.
 
 ## Installation
 
@@ -17,7 +17,7 @@ npm install @oliverlorenz/lib-webopac
 This package is ESM-only. Use `import`, not `require`.
 
 ```typescript
-import { LoanService, ReservationService, SessionService } from '@oliverlorenz/lib-webopac';
+import { LoanService, ReservationService, SearchService, SessionService } from '@oliverlorenz/lib-webopac';
 
 const sessionService = SessionService.createInstance('https://opac2.stadtbibliothek-chemnitz.de/webOPACClient/');
 
@@ -66,3 +66,17 @@ multi-page merging as the loan methods above.
 `cancelReservation`/`cancelReservationOrFail` cancel a reservation returned by `getReservations`.
 `cancelReservation` resolves to `false` when the reservation has no cancel link or the library rejects the
 cancellation; `cancelReservationOrFail` throws instead.
+
+`SearchService.getSearchFields(session)` returns the library's searchable categories (`SearchField[]` —
+`id`/`displayName` pairs; category codes are library-specific, discover them at runtime rather than
+hardcoding). `search`/`searchOrFail(session, query: SearchQuery[])` search the catalog with one or more
+`{ category, term }` pairs (AND-combined) and return `CatalogItem[]` — `id` (needed to place a reservation),
+`title`, `mediaType`, and a free-text `details` string with the rest of the result row's text. `search`
+resolves to `undefined` for an empty query or a server-reported error, and to `[]` when the library reports
+no hits; `searchOrFail` throws on the `undefined` case. This is intentionally a v1: no result pagination and
+no per-item detail/availability page yet.
+
+```typescript
+const searchService = SearchService.createInstance();
+const results = await searchService.searchOrFail(session, [{ category: '4', term: 'Beispiel' }]);
+```
