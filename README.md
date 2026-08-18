@@ -55,6 +55,10 @@ automatically.
 `renewLoan`/`renewLoanOrFail` renew a loan returned by `getLoans`. `renewLoan` resolves to `false` when the
 loan isn't renewable or the library rejects the renewal; `renewLoanOrFail` throws instead.
 
+`renewAllLoans` renews every loan on the account in a single request and returns a `LoanRenewalResult[]` —
+one entry per loan with its title, author, the new due date (if renewed), and the library's status message
+(e.g. why a loan couldn't be renewed).
+
 `getReservations`/`getReservationsOrFail` return the account's current holds (`Reservation[]`) — title,
 author, status (e.g. "Vorgemerkt", "Bereitgestellt"), and branch. Same `undefined`-vs-throw behavior and
 multi-page merging as the loan methods above.

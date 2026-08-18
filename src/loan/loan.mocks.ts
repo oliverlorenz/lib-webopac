@@ -1,4 +1,4 @@
-import type { Loan } from './loan.types.js';
+import type { Loan, LoanRenewalResult } from './loan.types.js';
 
 export const loanListHtml = `
 <table class="data">
@@ -42,3 +42,38 @@ export const sessionExpiredHtml = `<div class="error">Diese Sitzung ist nicht me
 export const renewalSuccessHtml = `<div>Verlängerung erfolgreich</div>`;
 
 export const renewalRejectedHtml = `<div class="error">Verlängerung nicht möglich</div>`;
+
+export const renewAllHtml = `
+<table class="data">
+  <tr>
+    <td>
+      Titel:<br>Beispielbuch<br>
+      Verfasser:<br>Max Mustermann<br>
+      Leihfristende:<br>12.09.2026<br>
+      Status:<br>Verlängerung erfolgreich
+    </td>
+  </tr>
+  <tr>
+    <td>
+      Titel:<br>Nicht verlängerbares Buch<br>
+      Verfasser:<br>Erika Musterfrau<br>
+      Status:<br>Vormerkung vorhanden
+    </td>
+  </tr>
+</table>
+`;
+
+export const mockLoanRenewalResults: LoanRenewalResult[] = [
+  {
+    title: 'Beispielbuch',
+    author: 'Max Mustermann',
+    newDueDate: '12.09.2026',
+    message: 'Verlängerung erfolgreich',
+  },
+  {
+    title: 'Nicht verlängerbares Buch',
+    author: 'Erika Musterfrau',
+    newDueDate: undefined,
+    message: 'Vormerkung vorhanden',
+  },
+];

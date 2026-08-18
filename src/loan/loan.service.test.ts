@@ -5,7 +5,9 @@ import type { Session } from '../session/index.js';
 import { LoanService } from './loan.service.js';
 import {
   loanListHtml,
+  mockLoanRenewalResults,
   mockLoans,
+  renewAllHtml,
   renewalRejectedHtml,
   renewalSuccessHtml,
   sessionExpiredHtml,
@@ -107,6 +109,20 @@ describe('LoanService', () => {
 
       await expect(loanService.renewLoanOrFail(sessionWith(http), mockLoans[1])).rejects.toThrow(
         `Failed to renew loan "${mockLoans[1].title}"`,
+      );
+    });
+  });
+
+  describe('renewAllLoans', () => {
+    it('returns the per-loan renewal results', async () => {
+      const http = mock<AxiosInstance>();
+      http.get.mockResolvedValue(htmlResponse(renewAllHtml));
+
+      const results = await loanService.renewAllLoans(sessionWith(http));
+
+      expect(results).toEqual(mockLoanRenewalResults);
+      expect(http.get).toHaveBeenCalledWith(
+        'userAccount.do?methodToCall=renewalPossible&renewal=account',
       );
     });
   });
