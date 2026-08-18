@@ -1,6 +1,8 @@
 # lib-webopac
 
-a description
+A TypeScript client for SISIS-SunRise WebOPAC library systems (e.g. Stadtbibliothek Chemnitz) — log in to a
+library account and read loans and reservations. There is no official public API for these systems; this
+library works by driving the same HTTP endpoints the web interface uses.
 
 ## Installation
 
@@ -15,5 +17,16 @@ npm install @oliverlorenz/lib-webopac
 This package is ESM-only. Use `import`, not `require`.
 
 ```typescript
-import {} from '@oliverlorenz/lib-webopac';
+import { SessionService } from '@oliverlorenz/lib-webopac';
+
+const sessionService = SessionService.createInstance('https://opac2.stadtbibliothek-chemnitz.de/webOPACClient/');
+
+const session = await sessionService.loginOrFail({
+  cardNumber: '123456789',
+  pin: '1234',
+});
 ```
+
+`login` returns `Session | undefined` (`undefined` on invalid credentials); `loginOrFail` throws instead. The
+resulting `Session` carries the authenticated HTTP client and is passed to other domain services (loans,
+reservations — coming in future releases) to perform authenticated requests.
