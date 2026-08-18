@@ -7,3 +7,10 @@ export type Loan = {
   renewable: boolean;
   renewalHref: string | undefined;
 };
+
+export type LoanRenewalResult = {
+  title: string;
+  author: string;
+  newDueDate: string | undefined;
+  message: string | undefined;
+};

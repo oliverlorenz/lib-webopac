@@ -1,9 +1,11 @@
 import { fetchAllPages, hasErrorMessage, isSessionExpired } from '../http/index.js';
 import type { Session } from '../session/index.js';
+import { LoanRenewalMapper } from './loan-renewal.mapper.js';
 import { LoanMapper } from './loan.mapper.js';
-import type { Loan } from './loan.types.js';
+import type { Loan, LoanRenewalResult } from './loan.types.js';
 
 const LOANS_PATH = 'userAccount.do?methodToCall=showAccount&typ=1';
+const RENEW_ALL_PATH = 'userAccount.do?methodToCall=renewalPossible&renewal=account';
 
 export class LoanService {
   public static createInstance(): LoanService {
@@ -38,5 +40,10 @@ export class LoanService {
     if (!renewed) {
       throw new Error(`Failed to renew loan "${loan.title}": renewal was rejected or not possible`);
     }
+  }
+
+  public async renewAllLoans(session: Session): Promise<LoanRenewalResult[]> {
+    const response = await session.http.get<string>(RENEW_ALL_PATH);
+    return LoanRenewalMapper.fromHtml(response.data);
   }
 }
