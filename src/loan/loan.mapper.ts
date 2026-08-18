@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { splitCellLines } from '../http/index.js';
 import type { Loan } from './loan.types.js';
 
 const DUE_DATE_PATTERN = /^(\d{2})\.(\d{2})\.(\d{4})$/;
@@ -17,8 +18,8 @@ export class LoanMapper {
       const title = cells.eq(0).find('strong').text().trim();
       if (title === '') return;
 
-      const firstCellLines = LoanMapper.splitLines(cells.eq(0).html() ?? '');
-      const secondCellLines = LoanMapper.splitLines(cells.eq(1).html() ?? '');
+      const firstCellLines = splitCellLines(cells.eq(0).html() ?? '');
+      const secondCellLines = splitCellLines(cells.eq(1).html() ?? '');
 
       const dueDate = LoanMapper.parseDueDate(secondCellLines[0] ?? '');
       if (dueDate === undefined) return;
@@ -37,13 +38,6 @@ export class LoanMapper {
     });
 
     return loans;
-  }
-
-  private static splitLines(html: string): string[] {
-    return html
-      .split(/<br\s*\/?>/i)
-      .map((line) => line.replace(/<[^>]+>/g, '').trim())
-      .filter((line) => line !== '');
   }
 
   private static parseDueDate(text: string): Date | undefined {

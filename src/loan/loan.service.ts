@@ -1,10 +1,9 @@
-import { hasErrorMessage } from '../http/index.js';
+import { hasErrorMessage, isSessionExpired } from '../http/index.js';
 import type { Session } from '../session/index.js';
 import { LoanMapper } from './loan.mapper.js';
 import type { Loan } from './loan.types.js';
 
 const LOANS_PATH = 'userAccount.do?methodToCall=showAccount&typ=1';
-const SESSION_EXPIRED_MARKER = 'nicht mehr gültig';
 
 export class LoanService {
   public static createInstance(): LoanService {
@@ -13,7 +12,7 @@ export class LoanService {
 
   public async getLoans(session: Session): Promise<Loan[] | undefined> {
     const response = await session.http.get<string>(LOANS_PATH);
-    if (response.data.includes(SESSION_EXPIRED_MARKER)) return undefined;
+    if (isSessionExpired(response.data)) return undefined;
     return LoanMapper.fromHtml(response.data);
   }
 
